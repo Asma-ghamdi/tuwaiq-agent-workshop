@@ -4,20 +4,38 @@ import { AnimatePresence, motion, MotionConfig } from "framer-motion";
 // All the text on the page, in one place.
 const t = {
   welcomeTo: "Welcome to",
-  appName: "KFUPM Assistant",
-  intro: "Ask about rules, courses, grading or deadlines. Answers come only from KFUPM documents, with sources.",
-  placeholder: "Ask about KFUPM...",
-  sources: "Sources",
+  appName: "Course Inbox Assistant",
+  intro: "Ask about quizzes, deadlines and announcements from your MATH 102, ICS 202 and COE 292 emails. Every answer shows the email it came from.",
+  placeholder: "Ask about quizzes, deadlines, office hours...",
+  sources: "Emails used",
   send: "Send",
   error: "Error: ",
-  searching: "Searching the documents",
+  searching: "Reading your emails",
 };
 
 const SUGGESTIONS = [
-  "How many hours is one credit?",
-  "What counts as academic dishonesty?",
-  "When does the add/drop period end?",
+  "What do I have this week?",
+  "When is the next ICS 202 quiz?",
+  "How many days until the COE 292 project deadline?",
 ];
+
+// Turn "2026-11-24_ICS202_Quiz3_moved.md#0" into "24 Nov · ICS202 · Quiz3 moved".
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+function emailLabel(id) {
+  const m = id.match(/^(\d{4})-(\d{2})-(\d{2})_([A-Za-z]+\d+)_(.+?)\.\w+#\d+$/);
+  if (!m) return id;
+  const [, , month, day, course, topic] = m;
+  return `${Number(day)} ${MONTHS[Number(month) - 1]} · ${course} · ${topic.replaceAll("_", " ")}`;
+}
+
+// Show [file.md#0] citations as small chips, and drop the ** markdown stars.
+function renderText(text) {
+  return text.replace(/\*\*/g, "").split(/(\[[^\]]+?#\d+\])/g).map((part, i) =>
+    /^\[[^\]]+#\d+\]$/.test(part)
+      ? <span key={i} className="cite" title={part.slice(1, -1)}>📧 {emailLabel(part.slice(1, -1))}</span>
+      : part
+  );
+}
 
 // One soft spring for everything, so all motion feels like the same family.
 const spring = { type: "spring", stiffness: 320, damping: 30, mass: 0.8 };
@@ -201,7 +219,7 @@ function Message({ msg }) {
       animate={{ opacity: 1, y: 0, scale: 1, x: 0 }}
       transition={spring}
     >
-      <div className="text" dir="auto">{msg.text}</div>
+      <div className="text" dir="auto">{msg.error ? msg.text : renderText(msg.text)}</div>
 
       {msg.sources?.length > 0 && (
         <div className="sources">
@@ -221,7 +239,7 @@ function Message({ msg }) {
                 {msg.sources.map((s, i) => (
                   <motion.div key={s.id} className="src" initial={{ opacity: 0, x: -8 }}
                     animate={{ opacity: 1, x: 0 }} transition={{ ...spring, delay: 0.05 * i }}>
-                    <b>{s.id}</b>
+                    <b>📧 {emailLabel(s.id)}</b>
                     <span dir="auto">{s.text}</span>
                   </motion.div>
                 ))}

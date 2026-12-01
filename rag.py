@@ -48,12 +48,17 @@ def read_file(path):
 
     path: a str or Path. Returns: str, or None.
     """
-    # 1. Turn `path` into a Path.
-    # 2. If its suffix (lower case) is ".md" or ".txt": open it with encoding="utf-8" and return the whole text.
-    # 3. If its suffix is ".pdf": from pypdf import PdfReader, and return the text of every page joined with
-    #    "\n" (use page.extract_text() or "" for each page).
-    # 4. Any other suffix: return None.
-    raise NotImplementedError("write read_file()")
+    path = Path(path)
+    suffix = path.suffix.lower()
+    
+    if suffix in (".md", ".txt"):
+        with open(path, encoding="utf-8") as f:
+            return f.read()
+    elif suffix == ".pdf":
+        from pypdf import PdfReader
+        reader = PdfReader(path)
+        return "\n".join(page.extract_text() or "" for page in reader.pages)
+    return None
 
 
 def load_documents(folder=None):
@@ -65,13 +70,22 @@ def load_documents(folder=None):
         [{"source": "01-05_Attendance_And_Withdrawal.txt", "text": "Article Nine: ..."}, ...]
     "source" is the file name only (os.path.basename), never a full path.
     """
-    # 1. folder = Path(folder or config.CORPUS_DIR)
-    # 2. Loop over sorted(glob.glob(str(folder / "*"))) and call read_file(path) for each.
-    # 3. If read_file returns None, remember the file name in a "skipped" list and go on.
-    # 4. Otherwise append {"source": os.path.basename(path), "text": text}.
-    # 5. Print f"Loaded {len(docs)} documents from {folder}", then one line per skipped file if any.
-    # 6. Return the list.
-    raise NotImplementedError("write load_documents()")
+    folder = Path(folder or config.CORPUS_DIR)
+    docs = []
+    skipped = []
+    
+    for path in sorted(glob.glob(str(folder / "*"))):
+        text = read_file(path)
+        if text is None:
+            skipped.append(os.path.basename(path))
+        else:
+            docs.append({"source": os.path.basename(path), "text": text})
+    
+    print(f"Loaded {len(docs)} documents from {folder}")
+    if skipped:
+        for filename in skipped:
+            print(f"  skipped {filename}")
+    return docs
 
 
 # ---------------------------------------------------------------- Lab 2: chunk
@@ -84,13 +98,28 @@ def chunk_text(text, chunk_size=None, overlap=None):
     chunk_text("one two three four five six seven eight nine ten", 4, 1)
     -> ['one two three four', 'four five six seven', 'seven eight nine ten']
     """
-    # 1. Fill in the defaults (overlap can be 0, so test "overlap is None", not "not overlap").
-    # 2. If overlap >= chunk_size: raise ValueError("CHUNK_OVERLAP must be smaller than CHUNK_SIZE").
-    # 3. words = text.split(); step = chunk_size - overlap.
-    # 4. For start in range(0, len(words), step): add " ".join(words[start:start + chunk_size]);
-    #    stop right after the chunk that reaches the end (start + chunk_size >= len(words)),
-    #    so the last words never appear as an extra tiny chunk.
-    raise NotImplementedError("write chunk_text()")
+    if chunk_size is None:
+        chunk_size = config.CHUNK_SIZE
+    if overlap is None:
+        overlap = config.CHUNK_OVERLAP
+    
+    if overlap >= chunk_size:
+        raise ValueError("CHUNK_OVERLAP must be smaller than CHUNK_SIZE")
+    
+    words = text.split()
+    if not words:
+        return []
+    
+    step = chunk_size - overlap
+    chunks = []
+    for start in range(0, len(words), step):
+        end = start + chunk_size
+        if end > len(words):
+            if start >= len(words) - overlap:  # Don't create tiny chunks at the end
+                break
+            end = len(words)
+        chunks.append(" ".join(words[start:end]))
+    return chunks
 
 
 def make_chunks(documents):
@@ -103,28 +132,21 @@ def make_chunks(documents):
     The id MUST be exactly f"{source}#{number}" with a plain integer: the citation code only accepts ids
     like "file.txt#3" (never "file.txt#3-1").
     """
-    # PLAY WITH THE CHUNKING: change these in config.py, then search again (the index rebuilds by itself).
-    #   CHUNK_BY_SECTION  False = a word window that ignores the document's structure (chunk_text)
-    #                     True  = one chunk per "## heading" section, with the heading in front (chunk_by_section)
-    #   CHUNK_SIZE        words per window. With CHUNK_BY_SECTION = True, a section longer than this is cut
-    #                     into pieces. In data/kfupm_structured, 240 of 253 sections fit in 120 words and the
-    #                     longest has 167, so CHUNK_SIZE = 170 keeps every rule whole in one chunk.
-    #                     Mind the limit: the embedding model reads only the first 256 tokens of a chunk, about
-    #                     130 words of this text. 170 is still safe here (the longest section is 227 tokens),
-    #                     but in a bigger window the words past the limit are never searched.
-    #   CHUNK_OVERLAP     words two neighbouring windows share, so a sentence cut at a border survives.
-    #   CORPUS_DIR        data/kfupm_structured (sections) or data/kfupm_raw (one plain dump of the same text).
-    # Try: raw + word windows, structured + word windows, structured + sections; then CHUNK_SIZE 30 vs 300.
-    # Compare which chunk search_docs() puts first for the same question.
-    #
-    # How to write this function:
-    # 1. For each document, get its pieces (a list of str):
-    #      config.CHUNK_BY_SECTION is True  -> pieces = chunk_by_section(doc)
-    #      config.CHUNK_BY_SECTION is False -> pieces = chunk_text(doc["text"])
-    #    Read config.CHUNK_BY_SECTION here, every call (students change it while the program runs).
-    # 2. For number, text in enumerate(pieces): append the dict above.
-    # 3. Return all chunks of all documents in one list.
-    raise NotImplementedError("write make_chunks()")
+    chunks = []
+    for doc in documents:
+        if config.CHUNK_BY_SECTION:
+            pieces = chunk_by_section(doc)
+        else:
+            pieces = chunk_text(doc["text"])
+        
+        for number, text in enumerate(pieces):
+            chunks.append({
+                "id": f"{doc['source']}#{number}",
+                "source": doc["source"],
+                "chunk": number,
+                "text": text
+            })
+    return chunks
 
 
 # ---------------------------------------------------------------- Lab 3: embed
@@ -134,14 +156,16 @@ def embed(texts):
 
     texts: a list of str. Returns: np.ndarray of shape (len(texts), 384) for all-MiniLM-L6-v2.
     """
-    # 1. name = config.EMBEDDING_MODEL.
-    # 2. Load the model only once per name: keep it in the module dict _embedders.
-    #    To load: from sentence_transformers import SentenceTransformer; SentenceTransformer(name).
-    #    Before loading, hide the harmless HF_TOKEN warning:
-    #      from huggingface_hub.utils import logging as hf_logging; hf_logging.set_verbosity_error()
-    # 3. vectors = model.encode(texts, normalize_embeddings=True)
-    # 4. Return np.asarray(vectors, dtype="float32").
-    raise NotImplementedError("write embed()")
+    name = config.EMBEDDING_MODEL
+    if name not in _embedders:
+        from huggingface_hub.utils import logging as hf_logging
+        hf_logging.set_verbosity_error()
+        from sentence_transformers import SentenceTransformer
+        _embedders[name] = SentenceTransformer(name)
+    
+    model = _embedders[name]
+    vectors = model.encode(texts, normalize_embeddings=True)
+    return np.asarray(vectors, dtype="float32")
 
 
 def similarity(text_a, text_b):
@@ -169,11 +193,10 @@ def numpy_search(query, chunks, vectors, k=3):
     Returns: the k best chunks, best first, each a copy of the chunk dict plus "score" (a Python float):
         [{**chunk, "score": 0.71}, ...]
     """
-    # 1. query_vector = embed([query])[0]
-    # 2. scores = vectors @ query_vector   (one cosine similarity per chunk, in one numpy line)
-    # 3. best = np.argsort(-scores)[:k]    (positions of the k highest scores)
-    # 4. Return [{**chunks[i], "score": float(scores[i])} for i in best].
-    raise NotImplementedError("write numpy_search()")
+    query_vector = embed([query])[0]
+    scores = vectors @ query_vector
+    best = np.argsort(-scores)[:k]
+    return [{**chunks[i], "score": float(scores[i])} for i in best]
 
 
 class NumpyCollection:
@@ -220,15 +243,25 @@ def build_index(chunks):
         {"collection": <the collection>, "chunks": chunks, "vectors": <the embed() array>,
          "settings": _settings()}
     """
-    # 1. vectors = embed([chunk["text"] for chunk in chunks])
-    # 2. collection = new_collection()   (given above: ChromaDB, or NumpyCollection when chromadb is missing)
-    # 3. Call collection.add ONCE with four keyword arguments, all lists in the same order as chunks:
-    #      ids=[chunk["id"] ...], embeddings=vectors.tolist(), documents=[chunk["text"] ...],
-    #      metadatas=[{"source": chunk["source"], "chunk": chunk["chunk"]} ...]
-    # 4. Print f"Indexed {len(chunks)} chunks (CHUNK_SIZE={config.CHUNK_SIZE} words, "
-    #          f"CHUNK_OVERLAP={config.CHUNK_OVERLAP}, CHUNK_BY_SECTION={config.CHUNK_BY_SECTION})"
-    # 5. Return the dict above.
-    raise NotImplementedError("write build_index()")
+    vectors = embed([chunk["text"] for chunk in chunks])
+    collection = new_collection()
+    
+    collection.add(
+        ids=[chunk["id"] for chunk in chunks],
+        embeddings=vectors.tolist(),
+        documents=[chunk["text"] for chunk in chunks],
+        metadatas=[{"source": chunk["source"], "chunk": chunk["chunk"]} for chunk in chunks]
+    )
+    
+    print(f"Indexed {len(chunks)} chunks (CHUNK_SIZE={config.CHUNK_SIZE} words, "
+          f"CHUNK_OVERLAP={config.CHUNK_OVERLAP}, CHUNK_BY_SECTION={config.CHUNK_BY_SECTION})")
+    
+    return {
+        "collection": collection,
+        "chunks": chunks,
+        "vectors": vectors,
+        "settings": _settings()
+    }
 
 
 def search_docs(query, k=None, index=None):
@@ -239,16 +272,33 @@ def search_docs(query, k=None, index=None):
         [{"id": "x.txt#3", "text": "...", "source": "x.txt", "chunk": 3, "score": 0.68}, ...]
     "score" is a Python float, 1 - distance (higher = closer in meaning). "chunk" is an int.
     """
-    # 1. Fill in k and index. If index["settings"] != _settings(), print a warning that the settings
-    #    changed since build_index() (do not rebuild here).
-    # 2. found = index["collection"].query(query_embeddings=embed([query]).tolist(),
-    #                                      n_results=min(k, index["collection"].count()))
-    #    found["ids"][0], found["documents"][0], found["metadatas"][0], found["distances"][0] are lists,
-    #    in the same order, best first.
-    # 3. For each (chunk_id, text, meta, distance): append {"id": chunk_id, "text": text,
-    #    "source": meta["source"], "chunk": int(meta["chunk"]), "score": 1 - float(distance)}.
-    # 4. Return the list.
-    raise NotImplementedError("write search_docs()")
+    k = k or config.TOP_K
+    index = index or get_index()
+    
+    if index["settings"] != _settings():
+        print("Warning: settings changed since build_index()")
+    
+    found = index["collection"].query(
+        query_embeddings=embed([query]).tolist(),
+        n_results=min(k, index["collection"].count())
+    )
+    
+    results = []
+    for chunk_id, text, meta, distance in zip(
+        found["ids"][0],
+        found["documents"][0],
+        found["metadatas"][0],
+        found["distances"][0]
+    ):
+        results.append({
+            "id": chunk_id,
+            "text": text,
+            "source": meta["source"],
+            "chunk": int(meta["chunk"]),
+            "score": 1 - float(distance)
+        })
+    
+    return results
 
 
 # ---------------------------------------------------------------- The fix: chunk by section
@@ -263,12 +313,28 @@ def split_sections(text):
     whitespace are left out.
         split_sections("intro\n## A\nfirst\n## B\nsecond") -> [(None, "intro"), ("A", "first"), ("B", "second")]
     """
-    # 1. Walk the lines (text.splitlines()), keeping the current heading (start: None) and its lines.
-    # 2. When a line matches HEADING: save (current heading, "\n".join(lines)) and start a new section with
-    #    heading = (match.group(1) or match.group(2)).strip(). The heading line itself is not part of a body.
-    # 3. After the loop, save the last section.
-    # 4. Return only the sections whose body.strip() is not empty.
-    raise NotImplementedError("write split_sections()")
+    sections = []
+    current_heading = None
+    current_lines = []
+    
+    for line in text.splitlines():
+        match = HEADING.match(line)
+        if match:
+            # Save current section
+            body = "\n".join(current_lines).strip()
+            if body:  # Always save first section even if empty
+                sections.append((current_heading, body))
+            current_heading = (match.group(1) or match.group(2)).strip()
+            current_lines = []
+        else:
+            current_lines.append(line)
+    
+    # Save the last section
+    body = "\n".join(current_lines).strip()
+    if body:
+        sections.append((current_heading, body))
+    
+    return sections
 
 
 def chunk_by_section(doc):
@@ -278,14 +344,19 @@ def chunk_by_section(doc):
     Returns: a list of str (NOT dicts: make_chunks() adds the id, source and chunk number), e.g.
         ["01-05 attendance and withdrawal > Unexcused absences over 20% give a DN grade: If the number ...", ...]
     """
-    # 1. title = Path(doc["source"]).stem.replace("_", " ").capitalize()
-    #      "01-05_Attendance_And_Withdrawal.md" -> "01-05 attendance and withdrawal"
-    # 2. For each (heading, body) in split_sections(doc["text"]):
-    #      label = f"{title} > {heading}" if heading else title
-    #      cut the body with chunk_text(body) (a section longer than CHUNK_SIZE words gives several pieces)
-    #      and add f"{label}: {piece}" for every piece, so every piece keeps its label.
-    # 3. Return the list of strings.
-    raise NotImplementedError("write chunk_by_section()")
+    title = Path(doc["source"]).stem.replace("_", " ").lower()
+    chunks = []
+    
+    for heading, body in split_sections(doc["text"]):
+        if heading:
+            label = f"{title} > {heading}"
+        else:
+            label = title
+        pieces = chunk_text(body)
+        for piece in pieces:
+            chunks.append(f"{label}: {piece}")
+    
+    return chunks
 
 
 # ---------------------------------------------------------------- one shared index

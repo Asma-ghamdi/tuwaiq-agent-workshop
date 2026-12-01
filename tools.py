@@ -17,8 +17,9 @@ conversation loop lives in agent.py and calls the registry helpers defined here.
 import ast
 import csv
 import operator
-from datetime import date, datetime
-
+import re
+from datetime import date, datetime, timedelta
+from pathlib import Path
 import answer
 import config
 import rag
@@ -97,23 +98,92 @@ def get_deadline(name):
     note = f" {row['note']}." if row.get("note") else ""
     return f"{row['name']}: {day:%A %d %B %Y} ({days_left} days from today).{note}"
 
+# ---------------------------------------------------------------- tool 4: upcoming deadlines
+WEEKDAYS = "Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday"
+MONTHS = ["January", "February", "March", "April", "May", "June", "July",
+          "August", "September", "October", "November", "December"]
+DATE_IN_TEXT = re.compile(rf"\b(?:{WEEKDAYS}) (\d{{1,2}}) ({'|'.join(MONTHS)})\b")
+
+
+def plural(n, word):
+    return f"{n} {word}{'' if n == 1 else 's'}"
+
+
+def read_emails():
+    """Every email in the corpus folder: a list of (file name, text)."""
+    emails = []
+    for path in sorted(Path(config.CORPUS_DIR).glob("*")):
+        text = rag.read_file(path)
+        if text:
+            emails.append((path.name, text))
+    return emails
+
+
+def email_field(text, field):
+    """The value of a header line like 'Course: ICS 202 - ...' (or '' if missing)."""
+    match = re.search(rf"^{field}:\s*(.+)$", text, re.MULTILINE)
+    return match.group(1).strip() if match else ""
+
+
+def upcoming_deadlines(days=7):
+    """Every date mentioned in the emails from today up to `days` days ahead, sorted."""
+    days = max(1, min(int(days), 60))
+    today = date.today()
+    last_day = today + timedelta(days=days)
+    found = {}
+    for source, text in read_emails():
+        sent = email_field(text, "Date")[:10]  # e.g. 2026-11-24
+        sent_date = parse_date(sent) if sent else today
+        course = email_field(text, "Course").split(" - ")[0] or "?"
+        for line in text.splitlines():
+            for sentence in re.split(r"(?<=[.!?])\s+", line):
+                for day_text, month_text in DATE_IN_TEXT.findall(sentence):
+                    month = MONTHS.index(month_text) + 1
+                    year = sent_date.year + (1 if month < sent_date.month - 6 else 0)
+                    when = date(year, month, int(day_text))
+                    if today <= when <= last_day:
+                        found[(when, source, sentence)] = (
+                            f"{when:%a %d %b} ({plural((when - today).days, 'day')} from today) | {course} | "
+                            f"{sentence.strip()} | email sent {sent} [{source}#0]")
+    if not found:
+        return f"No dates in the emails between today ({today:%a %d %b %Y}) and {last_day:%a %d %b %Y}."
+    lines = [found[key] for key in sorted(found)]
+    return (f"Today is {today:%A %d %B %Y}. Dates in the next {days} days:\n" + "\n".join(lines) +
+            "\nIf two lines are about the same event, the email sent LATER is the correct one.")
+
+
+# ---------------------------------------------------------------- tool 5: days until
+def days_until(date_text):
+    """How many days from today until a date written as YYYY-MM-DD."""
+    try:
+        when = parse_date(date_text.strip())
+    except ValueError:
+        return f"'{date_text}' is not a date like 2026-12-13. Use YYYY-MM-DD."
+    days = (when - date.today()).days
+    if days > 0:
+        return f"{when:%A %d %B %Y} is {plural(days, 'day')} from today ({date.today():%A %d %B %Y})."
+    if days == 0:
+        return f"{when:%A %d %B %Y} is today."
+    return f"{when:%A %d %B %Y} was {plural(-days, 'day')} ago."
+
 
 # ---------------------------------------------------------------- the registry
 TOOLS = {
     "search_docs": {
         "function": search_docs,
-        "description": "Search the documents. Returns the most relevant passages, each labelled with its source.",
+        "description": "Search the course emails. Returns the most relevant emails, each labelled with its source.",
         "args": {"query": str},
     },
-    "calculator": {
-        "function": calculator,
-        "description": "Work out an arithmetic expression, e.g. '12 * (3 + 4)'.",
-        "args": {"expression": str},
+    "upcoming_deadlines": {
+        "function": upcoming_deadlines,
+        "description": "List every quiz, exam, deadline and event in the emails from today up to `days` days ahead, "
+                       "sorted by date. Use it for 'this week', 'upcoming', 'what is due' or 'what do I have'.",
+        "args": {"days": int},
     },
-    "get_deadline": {
-        "function": get_deadline,
-        "description": "Look up the date of a named deadline or event, and how many days are left.",
-        "args": {"name": str},
+    "days_until": {
+        "function": days_until,
+        "description": "Count the days from today until a date written as YYYY-MM-DD, e.g. '2026-12-13'.",
+        "args": {"date_text": str},
     },
 }
 
@@ -135,8 +205,24 @@ def describe_tools():
 def validate_call(call):
     """Check a tool call from the LLM before we run it.
     Returns None when it is fine, or an error message the LLM can read and fix."""
-    # TODO (Session 1): check the tool name, that args is a dict, and that the arguments match TOOLS
-    return None  # no checks yet: every call is accepted
+    name = call.get("tool")
+    if name not in TOOLS:
+        return f"unknown tool '{name}'. Available tools: {', '.join(TOOLS)}"
+    args = call.get("args", {})
+    if not isinstance(args, dict):
+        return "args must be a JSON object, e.g. {\"query\": \"...\"}"
+    expected = TOOLS[name]["args"]
+    missing = [arg for arg in expected if arg not in args]
+    extra = [arg for arg in args if arg not in expected]
+    if missing or extra:
+        return f"{name} takes exactly these args: {', '.join(expected)}"
+    for arg, kind in expected.items():
+        value = args[arg]
+        if kind is int and isinstance(value, str) and value.strip().isdigit():
+            continue  # "7" is fine for a number
+        if not isinstance(value, kind) or isinstance(value, bool):
+            return f"'{arg}' must be a {kind.__name__}"
+    return None
 
 
 def run_tool(call):

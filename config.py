@@ -66,7 +66,7 @@ MAX_OUTPUT_TOKENS = 800      # longest reply we accept (models that "think" firs
 #   data/kfupm_pdf         the original PDFs
 # Or set the CORPUS_DIR environment variable, e.g. CORPUS_DIR=data/kfupm_structured, without editing this file.
 import os
-CORPUS_DIR = ROOT / os.environ.get("CORPUS_DIR", "data/kfupm_raw")
+CORPUS_DIR = ROOT / os.environ.get("CORPUS_DIR", "data/emails")
 DEADLINES_FILE = ROOT / "data" / "deadlines.csv"   # the table behind the get_deadline tool
 
 # Small (90 MB) and fast, English only. It reads at most 256 tokens per chunk (about 130 words of our
@@ -76,9 +76,9 @@ EMBEDDING_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
 
 CHUNK_SIZE = 120             # words per chunk (about one paragraph)
 CHUNK_OVERLAP = 20           # words shared by two neighbouring chunks
-CHUNK_BY_SECTION = False     # Session 3 fix: True = one chunk per section, labelled with its heading
+CHUNK_BY_SECTION = True     # Session 3 fix: True = one chunk per section, labelled with its heading
 TOP_K = 3                    # how many chunks one search returns
-MIN_SCORE = 0.55             # Session 3: if no chunk scores this high, answer "I don't know"
+MIN_SCORE = 0.45             # Session 3: if no chunk scores this high, answer "I don't know"
 
 # ------------------------------------------------------------
 # 3. The agent  (Sessions 1-2)

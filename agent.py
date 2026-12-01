@@ -13,12 +13,19 @@ import tools
 # 1. Call search_docs before answering a document question.
 # 2. Cite sources like [01-05_Attendance_And_Withdrawal.txt#3].
 # 3. Answer "{i_dont_know}" when the tools cannot help.
-SYSTEM_PROMPT = """You are a helpful assistant. Use the tools to answer questions.
+SYSTEM_PROMPT = """You are a study assistant for a KFUPM student. You answer questions about the student's course emails.
+Today is {today}.
 
 {tools}
 
 Rules:
-- Use a tool when it helps; otherwise answer directly.
+1. If the question is about a course, call search_docs first. Do not answer from memory.
+1b. For "this week", "upcoming" or "what is due" questions, call upcoming_deadlines. For "how many days until", FIRST find the date with search_docs, THEN call days_until with a YYYY-MM-DD date.
+2. Every email has a Date line. If two emails disagree (for example a quiz was moved), trust the NEWEST email, and say that the date was changed.
+3. Use only what the emails say. Cite each email you use, like this: [2026-11-24_ICS202_Quiz3_moved.md#0]
+4. If the emails do not contain the answer, reply exactly: {i_dont_know}
+   Do not guess, even if an email is about the same topic. For example, if an email mentions the final exam but gives no date, you do not know the date.
+5. For greetings or questions that are not about courses, answer directly.
 
 Reply with ONE JSON object and nothing else:
 - tool call: {"tool": "<tool name>", "args": {...}}
@@ -28,8 +35,11 @@ Reply with ONE JSON object and nothing else:
 
 def system_prompt():
     # .replace() is safer than .format(): the prompt is full of { } brackets
-    return SYSTEM_PROMPT.replace("{tools}", tools.describe_tools()).replace("{i_dont_know}", answer.I_DONT_KNOW)
-
+    today = datetime.now().strftime("%A %d %B %Y")
+    return (SYSTEM_PROMPT
+            .replace("{tools}", tools.describe_tools())
+            .replace("{i_dont_know}", answer.I_DONT_KNOW)
+            .replace("{today}", today))
 
 def parse_reply(text):
     """Read one JSON object from the model's reply."""
@@ -40,6 +50,8 @@ def parse_reply(text):
     if not isinstance(data, dict):
         raise ValueError("your JSON must be an object")
     # TODO 4: also require an "answer" or a "tool" key.
+    if "answer" not in data and "tool" not in data:
+        raise ValueError('your JSON must have an "answer" or a "tool" key')
     return data
 
 
@@ -50,7 +62,8 @@ def log_event(event, **details):
     config.LOG_FILE.parent.mkdir(exist_ok=True)
     record = {"time": datetime.now().isoformat(timespec="seconds"), "event": event, **details}
     # TODO 5: append json.dumps(record) as one line to config.LOG_FILE.
-
+    with open(config.LOG_FILE, "a", encoding="utf-8") as file:
+        file.write(json.dumps(record, ensure_ascii=False, default=str) + "\n")
 
 def run_conversation(question, *, system_prompt, history, max_steps, chat, parse_reply,
                      validate_call, run_tool, log_event, should_stop=None,
@@ -136,12 +149,26 @@ def run_agent(question, history=None):
 
     def should_stop(started, result):
         # TODO 6: return "timeout" when the configured task limit has elapsed.
+        if (time.monotonic() - started) >= config.AGENT_TIMEOUT_SECONDS:
+            return "timeout"
         return None
 
-    def execute_tool(action):
+    #def execute_tool(action):
         # TODO 7: run the validated tool and return its output to the shared loop.
-        raise NotImplementedError("TODO 7: run the validated tool and return its output")
+        return 
+        #raise NotImplementedError("TODO 7: run the validated tool and return its output")
 
+    def answer_guard(action, result, step):
+        """Course answers must cite an email. Ask the model once to search and cite."""
+        text = str(action["answer"])
+        used_tools = bool(result["tools_used"])        # no tools = a greeting, that's fine
+        has_citation = "[" in text and "#" in text
+        if text == answer.I_DONT_KNOW or not used_tools or has_citation or result.get("guard_used"):
+            return None
+        result["guard_used"] = True                    # only ask once, so it can never loop
+        return ("Your answer has no citation. Call search_docs to find the email that says this, "
+                "then answer again and cite it like [file.md#0].")
+    
     result = run_conversation(
         question,
         system_prompt=system_prompt(),
@@ -150,9 +177,10 @@ def run_agent(question, history=None):
         chat=lambda messages, log: llm.chat_with_retries(messages, log=log),
         parse_reply=parse_reply,
         validate_call=tools.validate_call,
-        run_tool=execute_tool,
+        run_tool=tools.run_tool,
         log_event=log_event,
         should_stop=should_stop,
+        answer_guard=answer_guard,
         history_for_result=history or [],
         unfinished_answer=lambda stopped: (
             f"Sorry, I could not finish this question (stopped: {stopped})."
@@ -160,7 +188,7 @@ def run_agent(question, history=None):
     )
     # Only real chunk ids count as sources. Without a search there is nothing to cite, so the index is not
     # needed: the agent can answer calculator and deadline questions before rag.py is written.
-    searched = "search_docs" in result["tools_used"]
+    searched = any(tool in result["tools_used"] for tool in ("search_docs", "upcoming_deadlines"))
     try:
         known_ids = {chunk["id"] for chunk in rag.get_store()["chunks"]} if searched else set()
     except NotImplementedError:  # rag.py is not written yet: no index, so no sources

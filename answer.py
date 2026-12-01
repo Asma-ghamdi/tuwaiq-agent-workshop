@@ -29,7 +29,7 @@ import config
 from llm import chat
 from rag import search_docs
 
-I_DONT_KNOW = "I don't know based on the documents."
+I_DONT_KNOW = "Your instructor did not mention this in any email I have."
 
 
 def llm(prompt):

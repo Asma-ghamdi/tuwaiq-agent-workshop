@@ -107,3 +107,15 @@ header {
   .msg { max-width: 90%; }
   .welcome-to { font-size: 24px; }
 }
+/* Course Inbox: citation chips and line breaks for lists */
+.msg .text { white-space: pre-wrap; }
+.cite {
+  display: inline-block;
+  font-size: 0.8em;
+  padding: 1px 8px;
+  margin: 2px 2px;
+  border-radius: 999px;
+  background: var(--teal-light);
+  color: var(--teal-dark);
+  white-space: nowrap;
+}
