@@ -77,8 +77,8 @@ EMBEDDING_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
 CHUNK_SIZE = 120             # words per chunk (about one paragraph)
 CHUNK_OVERLAP = 20           # words shared by two neighbouring chunks
 CHUNK_BY_SECTION = True     # Session 3 fix: True = one chunk per section, labelled with its heading
-TOP_K = 3                    # how many chunks one search returns
-MIN_SCORE = 0.45             # Session 3: if no chunk scores this high, answer "I don't know"
+TOP_K = 5                    # how many chunks one search returns
+MIN_SCORE = 0.4            # Session 3: if no chunk scores this high, answer "I don't know"
 
 # ------------------------------------------------------------
 # 3. The agent  (Sessions 1-2)

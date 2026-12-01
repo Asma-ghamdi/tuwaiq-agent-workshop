@@ -28,11 +28,13 @@ import rag
 # ---------------------------------------------------------------- tool 1: document search
 def search_docs(query):
     """Search the documents (the index from Session 3) and return the best chunks, labelled."""
-    hits = [hit for hit in rag.search(rag.get_store(), query) if hit["score"] >= config.MIN_SCORE]
-    if not hits:
+    hits = rag.search(rag.get_store(), query)
+    good = [hit for hit in hits if hit["score"] >= config.MIN_SCORE]
+    if not good:
+        good = hits[:3]  # nothing above the threshold: still show the closest emails, the prompt decides
+    if not good:
         return "No matching documents."
-    return answer.format_sources(hits)
-
+    return answer.format_sources(good)
 
 # ---------------------------------------------------------------- tool 2: calculator
 OPERATORS = {
