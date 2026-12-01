@@ -1,0 +1,383 @@
+{
+  "source": {
+    "site": "Vibook KFUPM",
+    "events_index_url": "https://kfupm.vibook.app/events",
+    "retrieved_on": "2026-12-01",
+    "timezone": "Asia/Riyadh",
+    "scope": "All 15 event entries shown on the site's All Events directory when retrieved. The directory includes events outside KFUPM as well as KFUPM events.",
+    "data_note": "Event details are transcribed from each linked event page. null means the page did not provide that field. Times are recorded in the site's Saudi local time."
+  },
+  "event_count": 15,
+  "events": [
+    {
+      "id": "math-012-final-help-session-7vewn",
+      "title": "MATH 012 Final Help Session",
+      "title_ar": null,
+      "start": "2026-12-11T19:15:00+03:00",
+      "end": null,
+      "location": "Online",
+      "city_or_campus": "Online",
+      "category": "Workshops",
+      "allowed_audience": "All genders",
+      "registration_eligibility": null,
+      "description": "A final exam help session for MATH 012: solving practice questions on sections 5.1 – 13.3. Online on Microsoft Teams. Open to male & female students. Presenter: Hydr Al Sharaf (student). Supported by Student Fund.",
+      "organizer": "Data Science & Engineering Club",
+      "ticket_types": [
+        {
+          "name": "General",
+          "price": "Free",
+          "availability": "Available",
+          "eligibility": null
+        }
+      ],
+      "event_status_on_page": "not marked ended",
+      "source_url": "https://kfupm.vibook.app/events/math-012-final-help-session-7vewn"
+    },
+    {
+      "id": "boulevard-open-day-isc-kwfy9",
+      "title": "Boulevard Open Day × ISC",
+      "title_ar": null,
+      "start": "2026-12-03T19:00:00+03:00",
+      "end": "2026-12-03T23:00:00+03:00",
+      "location": "The Boulevard, KFUPM",
+      "city_or_campus": "Dhahran",
+      "category": "Student Clubs",
+      "allowed_audience": "All genders",
+      "registration_eligibility": "Exclusively for KFUPM students; register with a KFUPM email.",
+      "description": "Join the Media Club in collaboration with the Intellectual & Electronic Sports Club (ISC) for an open day at the Boulevard, right after Isha prayer. Exclusively for KFUPM students — please register with your KFUPM email.",
+      "organizer": "Media Club",
+      "ticket_types": [
+        {
+          "name": "Registration",
+          "price": "Free",
+          "availability": "Available",
+          "eligibility": "KFUPM students"
+        }
+      ],
+      "event_status_on_page": "not marked ended",
+      "source_url": "https://kfupm.vibook.app/events/boulevard-open-day-isc-kwfy9"
+    },
+    {
+      "id": "weekly-series-907tw",
+      "title": "Weekly Series",
+      "title_ar": "السلسلة الأسبوعية",
+      "start": "2026-11-29T19:00:00+03:00",
+      "end": "2026-12-02T20:00:00+03:00",
+      "location": "مسجد علي بن أبي طالب ومسجد ابن باز - KFUPM",
+      "city_or_campus": "Dhahran",
+      "category": "Talks & Seminars",
+      "allowed_audience": "All genders",
+      "registration_eligibility": null,
+      "description": "Tawjeeh's weekly series, after Isha prayer: Sundays: Umdat al-Ahkam, Dr. Fahad Al-Khashim, Ali ibn Abi Talib Mosque; Mondays: The Last Day, Dr. Saeed Al-Qahtani, Ibn Baz Mosque; Tuesdays: Hero of Islam, a group of students, Ali ibn Abi Talib Mosque; Wednesdays: Concise Seerah of the Prophet, Omar Al-Jughaiman, Ibn Baz Mosque. Supported by the Student Fund.",
+      "organizer": "لجنة التوجيه الديني - Tawjeeh club Religious Guidance Committee",
+      "ticket_types": [
+        {
+          "name": "General",
+          "price": "Free",
+          "availability": "Available",
+          "eligibility": null
+        }
+      ],
+      "event_status_on_page": "not marked ended",
+      "source_url": "https://kfupm.vibook.app/events/weekly-series-907tw"
+    },
+    {
+      "id": "concise-seerah-of-the-prophet-omar-al-jughaiman-5dtmw",
+      "title": "Concise Seerah of the Prophet - Omar Al-Jughaiman",
+      "title_ar": null,
+      "start": "2026-12-02T19:00:00+03:00",
+      "end": null,
+      "location": "مسجد ابن باز - KFUPM",
+      "city_or_campus": "Dhahran",
+      "category": "Talks & Seminars",
+      "allowed_audience": "All genders",
+      "registration_eligibility": null,
+      "description": "Part of Tawjeeh's weekly series: Concise Seerah of the Prophet with Omar Al-Jughaiman, every Wednesday after Isha prayer at Ibn Baz Mosque. Supported by the Student Fund.",
+      "organizer": "لجنة التوجيه الديني - Tawjeeh club Religious Guidance Committee",
+      "ticket_types": [
+        {
+          "name": "General",
+          "price": "Free",
+          "availability": "Available",
+          "eligibility": null
+        }
+      ],
+      "event_status_on_page": "not marked ended",
+      "source_url": "https://kfupm.vibook.app/events/concise-seerah-of-the-prophet-omar-al-jughaiman-5dtmw"
+    },
+    {
+      "id": "hero-of-islam-16aid",
+      "title": "Hero of Islam",
+      "title_ar": null,
+      "start": "2026-12-01T19:00:00+03:00",
+      "end": null,
+      "location": "مسجد علي بن أبي طالب - KFUPM",
+      "city_or_campus": "Dhahran",
+      "category": "Talks & Seminars",
+      "allowed_audience": "All genders",
+      "registration_eligibility": null,
+      "description": "Part of Tawjeeh's weekly series: Hero of Islam presented by a group of students, every Tuesday after Isha prayer at Ali ibn Abi Talib Mosque. Supported by the Student Fund.",
+      "organizer": "لجنة التوجيه الديني - Tawjeeh club Religious Guidance Committee",
+      "ticket_types": [],
+      "event_status_on_page": "ended; page says registration is closed",
+      "source_url": "https://kfupm.vibook.app/events/hero-of-islam-16aid"
+    },
+    {
+      "id": "nqra-maa-we-all-read-aax9h",
+      "title": "نقرأ معًا | We All Read 📖☕️",
+      "title_ar": "نقرأ معًا",
+      "start": "2026-12-05T10:00:00+03:00",
+      "end": "2026-12-05T11:30:00+03:00",
+      "location": "marfa speciality coffee",
+      "city_or_campus": "Hadbat Al Za'faranah",
+      "category": "Student Clubs",
+      "allowed_audience": "All genders",
+      "registration_eligibility": null,
+      "description": "We All Read | نقرأ معًا. A morning for books, coffee, and good company. Bring your own book and join for quiet reading time with fellow book lovers, then share what you read, exchange thoughts, and discover new perspectives. Date: Saturday, December 5, 2026. Time: 10:00–11:30 AM. Location: Marfa Specialty Coffee, Khobar.",
+      "organizer": "Chapter One Book Clube",
+      "ticket_types": [
+        {
+          "name": "General Admission",
+          "price": "Free",
+          "availability": "Available",
+          "eligibility": null
+        }
+      ],
+      "event_status_on_page": "not marked ended",
+      "source_url": "https://kfupm.vibook.app/events/nqra-maa-we-all-read-aax9h"
+    },
+    {
+      "id": "qiyam-forum-2026",
+      "title": "Abaad: Values Forum",
+      "title_ar": "أبعاد: ملتقى القيم",
+      "start": "2026-12-02T19:00:00+03:00",
+      "end": "2026-12-03T21:00:00+03:00",
+      "location": "مبنى ٤٢، أكاديمية الفوزان",
+      "city_or_campus": "Dhahran",
+      "category": "Talks & Seminars",
+      "allowed_audience": "All genders",
+      "registration_eligibility": "Registration for KFUPM students with a university email.",
+      "description": "Abaad, the Values Forum by the KFUPM Deanship of Student Affairs and the Values & Conduct Unit. The forum runs over two evenings. Day 1: Wednesday 2 December 2026, 7 PM, Sulaiman Al-Nasser, “Knowledge without values! How are values shaped?” Day 2: Thursday 3 December 2026, 7 PM, Dr. Khalid Al-Munif, “What does it mean to be responsible?” Both days are in Building 42, Al Fozan Academy. Each day requires its own ticket. In partnership with Hamad Al Hussaini & His Family Charity, Sumou Club and Bunyan Club. Free to attend.",
+      "organizer": "Values & Conduct Unit",
+      "partners": [
+        "KFUPM Deanship of Student Affairs",
+        "Values & Conduct Unit",
+        "Hamad Al Hussaini & His Family Charity",
+        "Sumou Club",
+        "Bunyan Club"
+      ],
+      "ticket_types": [
+        {
+          "name": "Day 1 · Wed 2 Dec · Sulaiman Al-Nasser",
+          "price": "Free",
+          "availability": "Available",
+          "eligibility": "KFUPM students",
+          "description": "“Knowledge without values! How are values shaped?” 7 PM, Building 42, Al Fozan Academy. Ticket valid for Wednesday 2 December only."
+        },
+        {
+          "name": "Day 2 · Thu 3 Dec · Dr. Khalid Al-Munif",
+          "price": "Free",
+          "availability": "Available",
+          "eligibility": "KFUPM students",
+          "description": "“What does it mean to be responsible?” 7 PM, Building 42, Al Fozan Academy. Ticket valid for Thursday 3 December only."
+        }
+      ],
+      "event_status_on_page": "not marked ended",
+      "source_url": "https://kfupm.vibook.app/events/qiyam-forum-2026"
+    },
+    {
+      "id": "mishwar-event-vcj1w",
+      "title": "Mishwar Event",
+      "title_ar": null,
+      "start": "2027-01-07T17:00:00+03:00",
+      "end": "2027-01-16T00:00:00+03:00",
+      "location": "الساحة سكوير، 23521 شارع الأمير نايف، الزهراء، جدة 23521",
+      "city_or_campus": "Jeddah",
+      "category": "Event",
+      "allowed_audience": "All genders",
+      "registration_eligibility": null,
+      "description": "Mishwar brings together fashion and accessories shopping, perfumes, food and cafes in one place. Enjoy live bands and DJ sets at Saha Square Complex in Al Zahra, Jeddah.",
+      "organizer": "CircleX events",
+      "ticket_types": [
+        {
+          "name": "دخول عام",
+          "price": "Free",
+          "availability": "Available",
+          "eligibility": null
+        }
+      ],
+      "event_status_on_page": "not marked ended",
+      "source_url": "https://kfupm.vibook.app/events/mishwar-event-vcj1w"
+    },
+    {
+      "id": "gri-standards-certified-training-course",
+      "title": "GRI Standards Certified Training Course – Reporting with the GRI Standards",
+      "title_ar": null,
+      "start": "2027-01-20T09:00:00+03:00",
+      "end": "2027-01-21T15:00:00+03:00",
+      "location": "King Abdulaziz City for Science and Technology (KACST)",
+      "city_or_campus": "Riyadh",
+      "category": "Workshops",
+      "allowed_audience": "All genders",
+      "registration_eligibility": null,
+      "description": "A two-day, in-person course on Reporting with the GRI Standards, the first module of GRI's Professional Certification Program. Delivered by Ecoryx, a GRI Certified Training Partner for the Middle East and Arab States, using official training material and practical case studies. Topics include the structure of Universal, Sector and Topic Standards; impacts, material topics, due diligence and stakeholders; identifying impacts and material topics; reporting principles and disclosures; and requirements for reporting in accordance with GRI Standards. Includes a GRI Academy Certificate of Completion, post-training resources, eligibility to continue toward the GRI Certified Sustainability Professional designation, and a 25% discount on the GRI certification exam fee. Agenda: Day 1, understanding the GRI Standards; Day 2, applying the GRI Standards.",
+      "organizer": "Ecoryx",
+      "ticket_types": [
+        {
+          "name": "General Admission",
+          "price": "4250 SAR (early bird; regular price 5000 SAR)",
+          "availability": "Available",
+          "eligibility": null,
+          "early_bird_until": "2026-12-31"
+        }
+      ],
+      "event_status_on_page": "not marked ended",
+      "source_url": "https://kfupm.vibook.app/events/gri-standards-certified-training-course"
+    },
+    {
+      "id": "albtrwl-tqra-5c767",
+      "title": "البترول تقرأ",
+      "title_ar": "البترول تقرأ",
+      "start": "2026-11-29T00:00:00+03:00",
+      "end": "2027-01-29T23:59:00+03:00",
+      "location": "Building 57 - Preparatory Year",
+      "city_or_campus": "Dhahran",
+      "category": "Student Clubs",
+      "allowed_audience": "Male only",
+      "registration_eligibility": "KFUPM students; sign in with university email to register.",
+      "description": "مكتبات البترول تقرأ، في مباني أكثر، وبتنوع أكبر💫📚 مرّوا علينا بمكتبات مبنى 63 ومبنى 57، وتعرفوا على جديدنا ومسابقاتنا📸📖",
+      "organizer": "Cultural club",
+      "ticket_types": [
+        {
+          "name": "Registration",
+          "price": "Free",
+          "availability": "Available",
+          "eligibility": "KFUPM students"
+        }
+      ],
+      "event_status_on_page": "not marked ended",
+      "source_url": "https://kfupm.vibook.app/events/albtrwl-tqra-5c767"
+    },
+    {
+      "id": "mn-syrbh-almlywn-ezl0p",
+      "title": "من سيربح المليون",
+      "title_ar": "من سيربح المليون",
+      "start": "2026-12-01T19:00:00+03:00",
+      "end": "2026-12-01T22:00:00+03:00",
+      "location": "Online",
+      "city_or_campus": "Online",
+      "category": "Competitions",
+      "allowed_audience": "Male only",
+      "registration_eligibility": "KFUPM students; sign in with university email to register.",
+      "description": "Who Wants to Be a Millionaire is back for a night of quick thinking and friendly competition, hosted by the Aerospace Engineering Club. Join on Tuesday, 1 December at 7:00 pm for a free evening. Test your knowledge against other players in a game-show format. Register on Vibook to reserve a seat.",
+      "organizer": "Aerospace Engineering Club",
+      "ticket_types": [
+        {
+          "name": "Registration",
+          "price": "Free",
+          "availability": "Available",
+          "eligibility": "KFUPM students"
+        }
+      ],
+      "event_status_on_page": "not marked ended",
+      "source_url": "https://kfupm.vibook.app/events/mn-syrbh-almlywn-ezl0p"
+    },
+    {
+      "id": "female-shopping-trip-to-al-waha-downtown-mall-wqzws",
+      "title": "Female shopping trip to Al Waha Downtown Mall",
+      "title_ar": null,
+      "start": "2026-12-05T15:30:00+03:00",
+      "end": "2026-12-05T19:00:00+03:00",
+      "location": "AlWaha Downtown Mall",
+      "city_or_campus": "Dammam",
+      "category": "Student Clubs",
+      "allowed_audience": "Female only",
+      "registration_eligibility": "KFUPM students; sign in with university email to register.",
+      "description": "Kindly arrange buses for Shopping trip for 70 female students from 700 dorms to Al Waha Downtown Mall on 5 December 2026.",
+      "organizer": "International Women's Club",
+      "ticket_types": [
+        {
+          "name": "General Admission",
+          "price": "Free",
+          "availability": "Available",
+          "eligibility": "KFUPM students"
+        }
+      ],
+      "event_status_on_page": "not marked ended",
+      "source_url": "https://kfupm.vibook.app/events/female-shopping-trip-to-al-waha-downtown-mall-wqzws"
+    },
+    {
+      "id": "fm-exam-competition-197cr",
+      "title": "FM-Exam Competition",
+      "title_ar": null,
+      "start": "2026-12-03T17:00:00+03:00",
+      "end": "2026-12-03T18:00:00+03:00",
+      "location": "Building 24 Room 240",
+      "city_or_campus": "Dhahran",
+      "category": "Competitions",
+      "allowed_audience": "Female only",
+      "registration_eligibility": "KFUPM students; sign in with university email to register.",
+      "description": "Test your financial management skills in the FM-Exam Competition at KFUPM. The contest has 8 questions at level 5 difficulty, with 3,000 SAR in prizes. Supported by the Students' Fund.",
+      "organizer": "Women in Actuarial Science Club (also displayed as Actuarial Science Female Club)",
+      "ticket_types": [
+        {
+          "name": "Registration",
+          "price": "Free",
+          "availability": "Available",
+          "eligibility": "KFUPM students"
+        }
+      ],
+      "event_status_on_page": "not marked ended",
+      "source_url": "https://kfupm.vibook.app/events/fm-exam-competition-197cr"
+    },
+    {
+      "id": "open-day-2026",
+      "title": "Open Day",
+      "title_ar": null,
+      "start": "2026-12-08T12:00:00+03:00",
+      "end": "2026-12-08T15:00:00+03:00",
+      "location": "Building 22, lobby",
+      "city_or_campus": "Al Hisn",
+      "category": "Event",
+      "allowed_audience": "Female only (page field); description says open to all ICS students, faculty and researchers",
+      "registration_eligibility": "KFUPM students; sign in with university email to register.",
+      "description": "Open Day: a poster exhibition showcasing selected ICS student projects. Explore the work, talk to the students behind it, and get inspired. Location: Building 22, Lobby. Time: 12:00–3:00 PM. The description says it is open to all ICS students, faculty and researchers.",
+      "organizer": "Computer Club (also displayed as Computer Female Club)",
+      "ticket_types": [
+        {
+          "name": "Registration",
+          "price": "Free",
+          "availability": "Available",
+          "eligibility": "KFUPM students"
+        }
+      ],
+      "event_status_on_page": "not marked ended",
+      "source_url": "https://kfupm.vibook.app/events/open-day-2026",
+      "data_quality_note": "The event page's allowed-audience field conflicts with the audience stated in its description. Preserve both and verify with the organizer."
+    },
+    {
+      "id": "ktab-alshhr-btl-mn-hdha-alzman-4cr0p",
+      "title": "كتاب الشهر: بطل من هذا الزمان",
+      "title_ar": "كتاب الشهر: بطل من هذا الزمان",
+      "start": "2026-11-13T08:00:00+03:00",
+      "end": "2026-12-07T23:59:00+03:00",
+      "location": "Alborj",
+      "city_or_campus": "Alborj",
+      "category": "Event",
+      "allowed_audience": "Female only",
+      "registration_eligibility": null,
+      "description": "بين دفء الليالي الطويلة وفلسفة النفس البشرية.. نأخذكم في رحلة إلى أعماق الأدب الروسي. مع كتابنا لهذا الشهر: 📕بطل من هذا الزمان",
+      "organizer": "النادي الثقافي للطالبات Cultural Female Club",
+      "ticket_types": [
+        {
+          "name": "General Admission",
+          "price": "Free",
+          "availability": "Available",
+          "eligibility": null
+        }
+      ],
+      "event_status_on_page": "not marked ended",
+      "source_url": "https://kfupm.vibook.app/events/ktab-alshhr-btl-mn-hdha-alzman-4cr0p"
+    }
+  ]
+}
