@@ -19,7 +19,7 @@ Today is {today}.
 {tools}
 
 Rules:
-1. If the question is about a course, call search_docs first. Do not answer from memory.
+1. For ANY question about a course (dates, grades, averages, rooms, office hours, rules, coverage), call search_docs first. Never say you don't know before searching.
 1b. For "this week", "upcoming" or "what is due" questions, call upcoming_deadlines. For "how many days until", FIRST find the date with search_docs, THEN call days_until with a YYYY-MM-DD date.
 2. Every email has a Date line. If two emails disagree (for example a quiz was moved), trust the NEWEST email, and say that the date was changed.
 3. Use only what the emails say. Cite each email you use, like this: [2026-11-24_ICS202_Quiz3_moved.md#0]
@@ -159,16 +159,20 @@ def run_agent(question, history=None):
         #raise NotImplementedError("TODO 7: run the validated tool and return its output")
 
     def answer_guard(action, result, step):
-        """Course answers must cite an email. Ask the model once to search and cite."""
+        """Search before 'I don't know', and cite an email in course answers. Each check asks once."""
         text = str(action["answer"])
-        used_tools = bool(result["tools_used"])        # no tools = a greeting, that's fine
-        has_citation = "[" in text and "#" in text
-        if text == answer.I_DONT_KNOW and not result["tools_used"] and not result.get("guard_used"):
+        used_tools = bool(result["tools_used"])
+        if result.get("guard_used"):
+            return None                                # already asked once: accept the answer
+        if text == answer.I_DONT_KNOW and not used_tools:
             result["guard_used"] = True
-            return "Search the emails with search_docs before saying you don't know."
-        result["guard_used"] = True                    # only ask once, so it can never loop
-        return ("Your answer has no citation. Call search_docs to find the email that says this, "
-                "then answer again and cite it like [file.md#0].")
+            return "Search the emails with search_docs before saying you do not know."
+        has_citation = "[" in text and "#" in text
+        if text != answer.I_DONT_KNOW and used_tools and not has_citation:
+            result["guard_used"] = True
+            return ("Your answer has no citation. Call search_docs to find the email that says this, "
+                    "then answer again and cite it like [file.md#0].")
+        return None
     
     result = run_conversation(
         question,
