@@ -163,8 +163,9 @@ def run_agent(question, history=None):
         text = str(action["answer"])
         used_tools = bool(result["tools_used"])        # no tools = a greeting, that's fine
         has_citation = "[" in text and "#" in text
-        if text == answer.I_DONT_KNOW or not used_tools or has_citation or result.get("guard_used"):
-            return None
+        if text == answer.I_DONT_KNOW and not result["tools_used"] and not result.get("guard_used"):
+            result["guard_used"] = True
+            return "Search the emails with search_docs before saying you don't know."
         result["guard_used"] = True                    # only ask once, so it can never loop
         return ("Your answer has no citation. Call search_docs to find the email that says this, "
                 "then answer again and cite it like [file.md#0].")

@@ -186,7 +186,7 @@ TOOLS = {
         "function": days_until,
         "description": "Count the days from today until a date written as YYYY-MM-DD, e.g. '2026-12-13'.",
         "args": {"date_text": str},
-    },
+    }
 }
 
 
